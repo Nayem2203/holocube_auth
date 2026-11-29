@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HoloCube Spotify Redirect</title>
+<style>
+  body {
+    margin: 0; padding: 24px; min-height: 100vh;
+    background: #060911; color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card {
+    max-width: 380px; width: 100%; text-align: center;
+    background: #0f172a; border: 1px solid rgba(0, 229, 255, 0.35);
+    border-radius: 16px; padding: 24px;
+  }
+  h2 { margin: 0 0 10px 0; color: #00e5ff; font-size: 18px; }
+  p { margin: 0 0 16px 0; color: #94a3b8; font-size: 13px; line-height: 1.5; }
+  .btn {
+    display: inline-block; padding: 11px 18px; border-radius: 10px;
+    background: linear-gradient(135deg, #00e5ff, #0ea5e9);
+    color: #041018; font-weight: 800; font-size: 13px; text-decoration: none;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>HoloCube &harr; Spotify</h2>
+  <p id="msg">Returning to your local HoloCube page...</p>
+  <a id="backBtn" class="btn" href="#" style="display:none;">Return to HoloCube</a>
+</div>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get('code') || '';
+  var err = params.get('error') || '';
+  var state = params.get('state') || '';
+
+  if (!/^https?:\/\//i.test(state)) {
+    document.getElementById('msg').textContent = 'Missing local HoloCube return address. Please reopen your HoloCube /music page and try again.';
+    return;
+  }
+
+  var sep = state.indexOf('?') === -1 ? '?' : '&';
+  var target = state + sep + (code ? ('sp_code=' + encodeURIComponent(code)) : ('sp_err=' + encodeURIComponent(err || 'cancelled')));
+
+  var btn = document.getElementById('backBtn');
+  btn.href = target;
+  btn.style.display = 'inline-block';
+
+  try {
+    window.location.replace(target);
+  } catch (e) {
+    document.getElementById('msg').textContent = 'Tap the button below to finish connecting Spotify:';
+  }
+})();
+</script>
+</body>
+</html>
